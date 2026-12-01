@@ -656,4 +656,1212 @@
                   <th class="px-4 py-2.5">PIN / Kata Laluan</th>
                   <th class="px-4 py-2.5">Kategori</th>
                   <th class="px-4 py-2.5">Seksyen</th>
-                  <th class="px-4 py-2
+                  <th class="px-4 py-2.5">Jawatan</th>
+                  <th class="px-4 py-2.5">Tindakan</th>
+                </tr>
+              </thead>
+              <tbody id="admStaffTableBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="atab-jadual" class="atab-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <div class="border-b border-slate-100 pb-3">
+              <h2 class="text-base font-extrabold text-slate-900">Daftar Kelas & Koordinat GPS Kelas</h2>
+              <p class="text-xs text-slate-500">Digunakan untuk semakan keberadaan Guru Ganti serta pengurusan jadual waktu kelas.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input type="hidden" id="editingClassId" value="" />
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Kelas</label>
+                <input type="text" id="classNameInput" list="defaultClassDatalist" placeholder="Contoh: 1 IBNU KHALDUN" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Radius Kebenaran (Meter)</label>
+                <input type="number" id="classRadiusInput" value="25" min="5" max="500" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Latitud Kelas</label>
+                <input type="number" step="any" id="classLatInput" placeholder="Contoh: 2.812345" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Longitud Kelas</label>
+                <input type="number" step="any" id="classLngInput" placeholder="Contoh: 102.234567" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Ekstrak Koordinat dari Pautan Google Maps / Waze / Teks</label>
+              <div class="flex gap-2">
+                <input type="text" id="classMapLinkInput" placeholder="Tampal pautan Google Maps/Waze atau lat,lng" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                <button type="button" onclick="extractCoordsToClassForm()" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-bold">Ekstrak</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="saveClassRecord()" class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold">Simpan Kelas & Koordinat</button>
+              <button type="button" onclick="captureGeoForClassForm()" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-bold">Ambil GPS Semasa</button>
+              <button type="button" onclick="clearClassForm()" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-bold">Kosongkan</button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <div class="border-b border-slate-100 pb-3">
+              <h2 class="text-base font-extrabold text-slate-900">Edit Slot Jadual Waktu Guru</h2>
+              <p class="text-xs text-slate-500">Pilih dropdown untuk Nama Penuh Guru, Subjek Ajar, Kelas Diajar, Hari dan Waktu.</p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Slot Sedia Ada / Tambah Baharu</label>
+              <select id="editSlotSelect" onchange="loadSlotIntoEditor()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Penuh Guru</label>
+                <select id="editSlotTeacherFullName" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Hari</label>
+                <select id="editSlotDay" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="Isnin">Isnin</option>
+                  <option value="Selasa">Selasa</option>
+                  <option value="Rabu">Rabu</option>
+                  <option value="Khamis">Khamis</option>
+                  <option value="Jumaat">Jumaat</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Waktu Pengajaran</label>
+                <input type="text" id="editSlotTime" list="pdpTimesDatalist" placeholder="07:40 - 08:40" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Subjek Ajar</label>
+                <select id="editSlotSubject" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Kelas Diajar</label>
+                <select id="editSlotClass" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="saveEditedTimetableSlot()" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-bold">Simpan Slot Jadual</button>
+              <button type="button" onclick="prepareNewTimetableSlot()" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-bold">Slot Baharu</button>
+              <button type="button" onclick="deleteSelectedTimetableSlot()" class="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 text-xs font-bold">Padam Slot</button>
+            </div>
+            <div class="pt-2 border-t border-slate-100">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Import Fail Jadual Waktu Guru (CSV / TSV / JSON)</label>
+              <input type="file" id="importTimetableInput" accept=".csv,.tsv,.txt,.json" onchange="handleImportTimetableFile(event)" class="w-full text-xs border border-slate-300 rounded-xl p-2" />
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+          <h2 class="text-base font-extrabold text-slate-900 mb-3">Senarai Kelas Berdaftar & Koordinat GPS</h2>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-2.5">Nama Kelas</th>
+                  <th class="px-4 py-2.5">Koordinat (Lat, Lng)</th>
+                  <th class="px-4 py-2.5">Radius (m)</th>
+                  <th class="px-4 py-2.5">Tindakan</th>
+                </tr>
+              </thead>
+              <tbody id="classesTableBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-base font-extrabold text-slate-900">Jadual Waktu Guru Keseluruhan</h2>
+            <select id="filterTimetableTeacher" onchange="renderTimetableTable()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
+              <option value="">Semua Guru</option>
+            </select>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-2.5">Nama Penuh Guru</th>
+                  <th class="px-4 py-2.5">Hari</th>
+                  <th class="px-4 py-2.5">Waktu Pengajaran</th>
+                  <th class="px-4 py-2.5">Subjek Ajar</th>
+                  <th class="px-4 py-2.5">Kelas Diajar</th>
+                  <th class="px-4 py-2.5">Tindakan</th>
+                </tr>
+              </thead>
+              <tbody id="timetableTableBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="atab-tetapan" class="atab-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <div class="border-b border-slate-100 pb-3">
+              <h2 class="text-base font-extrabold text-slate-900">Tetapan Maklumat & Koordinat GPS Sekolah</h2>
+              <p class="text-xs text-slate-500">Digunakan untuk mengesahkan penandaan kehadiran GPS individu Guru & AKP.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Sekolah</label>
+                <input type="text" id="schoolNameInput" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Kata Laluan Pentadbir</label>
+                <input type="text" id="adminPassSettingInput" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Latitud Sekolah</label>
+                <input type="number" step="any" id="schoolLatInput" placeholder="Contoh: 2.812345" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Longitud Sekolah</label>
+                <input type="number" step="any" id="schoolLngInput" placeholder="Contoh: 102.234567" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Radius Kawasan (Meter)</label>
+                <input type="number" id="schoolRadiusInput" value="100" min="10" max="2000" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Ekstrak Koordinat Sekolah dari Pautan Google Maps / Waze</label>
+              <div class="flex gap-2">
+                <input type="text" id="schoolMapLinkInput" placeholder="Tampal pautan Google Maps/Waze sekolah" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                <button type="button" onclick="extractCoordsToSchoolForm()" class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-bold">Ekstrak</button>
+                <button type="button" onclick="captureGeoForSchoolForm()" class="px-3 py-2 rounded-xl bg-slate-800 text-white hover:bg-slate-900 text-xs font-bold">GPS Semasa</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Balik Guru (Isn/Sel)</label>
+                <input type="time" id="dismissMonTue" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Balik Guru (Rab/Kha)</label>
+                <input type="time" id="dismissWedThu" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Balik Guru (Jumaat)</label>
+                <input type="time" id="dismissFri" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Balik AKP</label>
+                <input type="time" id="dismissAkp" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+            </div>
+            <button type="button" onclick="saveSchoolSettings()" class="px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold shadow">Simpan Semua Tetapan Sekolah</button>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <div class="border-b border-slate-100 pb-3">
+              <h2 class="text-base font-extrabold text-slate-900">Tambah Slot Waktu Pengajaran Harian</h2>
+              <p class="text-xs text-slate-500">Dipecahkan kepada Tahap 1 (Tahun 1, 2, 3) dan Tahap 2 (Tahun 4, 5, 6).</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Bahagian Tahap</label>
+                <select id="pdpTahapSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="tahap1">Tahap 1 (Tahun 1, 2, 3)</option>
+                  <option value="tahap2">Tahap 2 (Tahun 4, 5, 6)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Hari</label>
+                <select id="pdpDaySelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="Isnin">Isnin</option>
+                  <option value="Selasa">Selasa</option>
+                  <option value="Rabu">Rabu</option>
+                  <option value="Khamis">Khamis</option>
+                  <option value="Jumaat">Jumaat</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Julat Waktu</label>
+                <input type="text" id="pdpTimeRangeInput" placeholder="Contoh: 07:40 - 08:10" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+            </div>
+            <button type="button" onclick="addPdpTimeSlot()" class="px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-bold">Tambah Waktu Pengajaran</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+          <div class="mb-4">
+            <h2 class="text-base font-extrabold text-slate-900">Tetapan Waktu Pengajaran Harian (Tahap 1 & Tahap 2)</h2>
+            <p class="text-xs text-slate-500">Gunakan butang <strong>"Hapus Waktu"</strong> untuk memadam slot yang tidak diperlukan.</p>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+              <h3 class="text-sm font-extrabold text-teal-900 mb-3">Tahap 1 (Tahun 1, 2, 3)</h3>
+              <div id="pdpTahap1Container" class="space-y-3"></div>
+            </div>
+            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+              <h3 class="text-sm font-extrabold text-blue-900 mb-3">Tahap 2 (Tahun 4, 5, 6)</h3>
+              <div id="pdpTahap2Container" class="space-y-3"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="atab-kalendar" class="atab-panel hidden space-y-6">
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">Penyelarasan Kalendar Akademik KPM (Kumpulan B & Tahun Hadapan)</h2>
+              <p class="text-xs text-slate-500">Kalendar Akademik 2026 (202 hari persekolahan, 43 minggu) serta penyelarasan tahun-tahun akan datang.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="calendarYearSelect" onchange="switchCalendarYear()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-white"></select>
+              <input type="number" id="newCalendarYearInput" placeholder="Tahun (cth: 2027)" min="2026" max="2045" class="w-36 px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              <button type="button" onclick="addCalendarYear()" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-bold">+ Tambah Tahun</button>
+              <button type="button" onclick="clonePreviousCalendarYear()" class="px-3.5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold">Salin Dari Tahun Sebelumnya</button>
+              <button type="button" onclick="document.getElementById('importCalendarInput').click()" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-bold">Import Kalendar</button>
+              <input type="file" id="importCalendarInput" accept=".json,.csv,.txt" class="hidden" onchange="importCalendarFile(event)" />
+            </div>
+          </div>
+          <div id="calendarSummaryCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-2.5">Penggal / Bahagian</th>
+                  <th class="px-4 py-2.5">Mula Persekolahan</th>
+                  <th class="px-4 py-2.5">Akhir Persekolahan</th>
+                  <th class="px-4 py-2.5">Jumlah Hari</th>
+                  <th class="px-4 py-2.5">Jumlah Minggu</th>
+                  <th class="px-4 py-2.5">Tindakan</th>
+                </tr>
+              </thead>
+              <tbody id="calendarTermsBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-2.5">Tempoh Cuti Rasmi</th>
+                  <th class="px-4 py-2.5">Tarikh Cuti</th>
+                  <th class="px-4 py-2.5">Jumlah Hari</th>
+                  <th class="px-4 py-2.5">Minggu</th>
+                  <th class="px-4 py-2.5">Tindakan</th>
+                </tr>
+              </thead>
+              <tbody id="calendarBreaksBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="atab-analitik" class="atab-panel hidden space-y-6">
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">Analitik & Laporan Kehadiran Mengikut Kalendar Akademik</h2>
+              <p class="text-xs text-slate-500">Membezakan bilangan orang tidak hadir dengan rekod hari tidak hadir serta rekod balik awal.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="analyticsYearSelect" onchange="renderAnalyticsTab()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-white"></select>
+              <button type="button" onclick="exportAttendanceCsv()" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-bold">Eksport CSV Harian</button>
+              <button type="button" onclick="requestResetAllData()" class="px-4 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 text-xs sm:text-sm font-bold">Kosongkan Semua Data</button>
+            </div>
+          </div>
+          <div id="analyticsCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-2.5">Nama Penuh Staf</th>
+                  <th class="px-4 py-2.5">Kategori</th>
+                  <th class="px-4 py-2.5">Hari Hadir</th>
+                  <th class="px-4 py-2.5">Hari Tidak Hadir / Cuti</th>
+                  <th class="px-4 py-2.5">Kekerapan Balik Awal</th>
+                  <th class="px-4 py-2.5">Alasan Balik Awal Direkod</th>
+                </tr>
+              </thead>
+              <tbody id="analyticsTableBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <datalist id="defaultClassDatalist">
+    <option value="1 IBNU KHALDUN"></option><option value="1 IBNU SINA"></option>
+    <option value="2 IBNU KHALDUN"></option><option value="2 IBNU SINA"></option>
+    <option value="3 IBNU KHALDUN"></option><option value="3 IBNU SINA"></option>
+    <option value="4 IBNU KHALDUN"></option><option value="4 IBNU SINA"></option>
+    <option value="5 IBNU KHALDUN"></option><option value="5 IBNU SINA"></option>
+    <option value="6 IBNU KHALDUN"></option><option value="6 IBNU SINA"></option>
+  </datalist>
+  <datalist id="pdpTimesDatalist"></datalist>
+
+  <script>
+    const STORAGE_KEY = "skshk_kehadiran_cloud_v5";
+    const CLOUD_URL_KEY = "skshk_gas_webapp_url";
+    const DAYS_LIST = ["Isnin", "Selasa", "Rabu", "Khamis", "Jumaat"];
+    const SUBJECT_LIST = ["BM", "BI", "BA", "MT", "SN", "PI", "AQ", "TK", "RBT", "Alam&Manusia", "PSV", "MZ", "PJ", "PK", "PJK", "1M1S", "JW", "SJ"];
+    const DEFAULT_CLASSES_NAMES = ["1 IBNU KHALDUN", "1 IBNU SINA", "2 IBNU KHALDUN", "2 IBNU SINA", "3 IBNU KHALDUN", "3 IBNU SINA", "4 IBNU KHALDUN", "4 IBNU SINA", "5 IBNU KHALDUN", "5 IBNU SINA", "6 IBNU KHALDUN", "6 IBNU SINA"];
+
+    // Pemisah baris dan lajur kebal ralat sintaks
+    const LINE_SPLIT_RE = new RegExp(String.fromCharCode(13) + "?" + String.fromCharCode(10));
+    const COL_SPLIT_RE = new RegExp("[,;" + String.fromCharCode(9) + "]");
+    const NEWLINE_CHAR = String.fromCharCode(10);
+    const BOM_CHAR = String.fromCharCode(65279);
+
+    (function bootstrapApiFromQuery() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const apiParam = params.get("api");
+        if (apiParam && apiParam.startsWith("https://")) {
+          localStorage.setItem(CLOUD_URL_KEY, apiParam.trim());
+        }
+      } catch (e) {}
+    })();
+
+    function getCloudUrl() { return (localStorage.getItem(CLOUD_URL_KEY) || "").trim(); }
+
+    function setCloudUrl(url) {
+      if (url) localStorage.setItem(CLOUD_URL_KEY, url.trim());
+      else localStorage.removeItem(CLOUD_URL_KEY);
+      updateCloudStatusBadges();
+    }
+
+    function updateCloudStatusBadges(customStateText = null) {
+      const url = getCloudUrl();
+      const gatePill = document.getElementById("gateCloudSyncPill");
+      const staffBadge = document.getElementById("staffCloudSyncBadge");
+      const adminBadge = document.getElementById("adminCloudSyncBadge");
+      if (!url) {
+        if (gatePill) {
+          gatePill.textContent = "Mod Tempatan (Belum Dipaut)";
+          gatePill.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/30";
+        }
+        if (staffBadge) staffBadge.textContent = "Cloud: Belum Dipaut";
+        if (adminBadge) adminBadge.textContent = "Cloud: Belum Dipaut";
+        return;
+      }
+      const label = customStateText || "Cloud Google Sheets Aktif";
+      if (gatePill) {
+        gatePill.textContent = label;
+        gatePill.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/25 text-emerald-200 border border-emerald-400/40";
+      }
+      if (staffBadge) staffBadge.textContent = label;
+      if (adminBadge) adminBadge.textContent = label;
+    }
+
+    function openCloudConfigModal() {
+      document.getElementById("cloudWebAppUrlInput").value = getCloudUrl();
+      const m = document.getElementById("cloudConfigModal");
+      m.classList.remove("hidden"); m.classList.add("flex");
+    }
+
+    function closeCloudConfigModal() {
+      const m = document.getElementById("cloudConfigModal");
+      m.classList.add("hidden"); m.classList.remove("flex");
+    }
+
+    async function saveCloudConfigUrl() {
+      const val = document.getElementById("cloudWebAppUrlInput").value.trim();
+      if (val && !val.startsWith("https://")) {
+        showToast("Sila masukkan URL sah yang bermula dengan https://");
+        return;
+      }
+      setCloudUrl(val);
+      closeCloudConfigModal();
+      if (val) await pullFromCloud(true);
+      else showToast("Pautan Google Sheets dinyahaktifkan (Mod Tempatan).");
+    }
+
+    function copyShareableSchoolLink() {
+      const url = document.getElementById("cloudWebAppUrlInput").value.trim() || getCloudUrl();
+      if (!url) { showToast("Masukkan Web App URL Google Apps Script terlebih dahulu."); return; }
+      const base = window.location.href.split("?")[0];
+      const shareUrl = base + "?api=" + encodeURIComponent(url);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).then(() => showToast("Pautan Terus Guru berjaya disalin!")).catch(() => showToast("Salin pautan ini: " + shareUrl));
+      } else { showToast("Pautan: " + shareUrl); }
+    }
+
+    function buildDefaultCalendar2026() {
+      return {
+        groupLabel: "KUMPULAN B (Negeri Sembilan)",
+        terms: [
+          { id: "t1a", name: "Penggal 1 — Bahagian 1", start: "12.01.2026", end: "20.03.2026", days: 43, weeks: 10 },
+          { id: "t1b", name: "Penggal 1 — Bahagian 2", start: "30.03.2026", end: "22.05.2026", days: 39, weeks: 8 },
+          { id: "t2a", name: "Penggal 2 — Bahagian 1", start: "08.06.2026", end: "28.08.2026", days: 58, weeks: 12 },
+          { id: "t2b", name: "Penggal 2 — Bahagian 2", start: "07.09.2026", end: "04.12.2026", days: 62, weeks: 13 }
+        ],
+        breaks: [
+          { id: "b1", name: "Cuti Penggal 1, Tahun 2026", range: "21.03.2026 - 29.03.2026", days: 9, weeks: 1 },
+          { id: "b2", name: "Cuti Pertengahan Tahun 2026", range: "23.05.2026 - 07.06.2026", days: 16, weeks: 2 },
+          { id: "b3", name: "Cuti Penggal 2, Tahun 2026", range: "29.08.2026 - 06.09.2026", days: 9, weeks: 1 },
+          { id: "b4", name: "Cuti Akhir Persekolahan Tahun 2026", range: "05.12.2026 - 31.12.2026", days: 27, weeks: 4 }
+        ]
+      };
+    }
+
+    function createInitialState() {
+      return {
+        authSession: null,
+        adminPassword: "admin123",
+        school: { name: "SK Serting Hilir Kompleks", lat: null, lng: null, radius: 100, dismissMonTue: "14:00", dismissWedThu: "13:30", dismissFri: "12:00", dismissAkp: "16:30" },
+        pdpSlots: {
+          tahap1: {
+            Isnin: ["07:40 - 08:10", "08:10 - 08:40", "08:40 - 09:10", "09:10 - 09:40", "10:00 - 10:30", "10:30 - 11:00", "11:00 - 11:30", "11:30 - 12:00", "12:00 - 12:30", "12:30 - 13:00", "13:00 - 13:30", "13:30 - 14:00"],
+            Selasa: ["07:40 - 08:10", "08:10 - 08:40", "08:40 - 09:10", "09:10 - 09:40", "10:00 - 10:30", "10:30 - 11:00", "11:00 - 11:30", "11:30 - 12:00", "12:00 - 12:30", "12:30 - 13:00", "13:00 - 13:30", "13:30 - 14:00"],
+            Rabu: ["07:40 - 08:10", "08:10 - 08:40", "08:40 - 09:10", "09:10 - 09:40", "10:00 - 10:30", "10:30 - 11:00", "11:00 - 11:30", "11:30 - 12:00", "12:00 - 12:30", "12:30 - 13:00", "13:00 - 13:30"],
+            Khamis: ["07:40 - 08:10", "08:10 - 08:40", "08:40 - 09:10", "09:10 - 09:40", "10:00 - 10:30", "10:30 - 11:00", "11:00 - 11:30", "11:30 - 12:00", "12:00 - 12:30", "12:30 - 13:00", "13:00 - 13:30"],
+            Jumaat: ["07:40 - 08:10", "08:10 - 08:40", "08:40 - 09:10", "09:10 - 09:40", "10:00 - 10:30", "10:30 - 11:00", "11:00 - 11:30", "11:30 - 12:00"]
+          },
+          tahap2: {
+            Isnin: ["07:40 - 08:10", "08:10 - 08:40", "08:40 - 09:10", "09:10 - 09:40", "09:40 - 10:10", "10:30 - 11:00", "11:00 - 11:30", "11:30 - 12:00", "12:00 - 12:30", "12:30 - 13:00", "13:00 - 13:30", "13:30 - 14:00"],
+            Selasa: ["07:40 - 08:10", "08:10 - 08:40", "08:40 - 09:10", "09:10 - 09:40", "09:40 - 10:10", "10:30 - 11:00", "11:00 - 11:30", "11:30 - 12:00", "12:00 - 12:30", "12:30 - 13:00", "13:00 - 13:30", "13:30 - 14:00"],
+            Rabu: ["07:40 - 08:10", "08:10 - 08:40", "08:40 - 09:10", "09:10 - 09:40", "09:40 - 10:10", "10:30 - 11:00", "11:00 - 11:30", "11:30 - 12:00", "12:00 - 12:30", "12:30 - 13:00", "13:00 - 13:30"],
+            Khamis: ["07:40 - 08:10", "08:10 - 08:40", "08:40 - 09:10", "09:10 - 09:40", "09:40 - 10:10", "10:30 - 11:00", "11:00 - 11:30", "11:30 - 12:00", "12:00 - 12:30", "12:30 - 13:00", "13:00 - 13:30"],
+            Jumaat: ["07:40 - 08:10", "08:10 - 08:40", "08:40 - 09:10", "09:10 - 09:40", "10:00 - 10:30", "10:30 - 11:00", "11:00 - 11:30", "11:30 - 12:00"]
+          }
+        },
+        staff: [], classes: [], timetable: [], attendance: {}, relieverLogs: [],
+        calendars: { "2026": buildDefaultCalendar2026() },
+        activeCalendarYear: "2026"
+      };
+    }
+
+    function mergeWithBaseState(parsed, preserveSession) {
+      const base = createInitialState();
+      return {
+        ...base, ...parsed,
+        authSession: preserveSession ? preserveSession : null,
+        school: { ...base.school, ...(parsed.school || {}) },
+        pdpSlots: {
+          tahap1: { ...base.pdpSlots.tahap1, ...((parsed.pdpSlots && parsed.pdpSlots.tahap1) || {}) },
+          tahap2: { ...base.pdpSlots.tahap2, ...((parsed.pdpSlots && parsed.pdpSlots.tahap2) || {}) }
+        },
+        staff: Array.isArray(parsed.staff) ? parsed.staff : [],
+        classes: Array.isArray(parsed.classes) ? parsed.classes : [],
+        timetable: Array.isArray(parsed.timetable) ? parsed.timetable : [],
+        attendance: parsed.attendance && typeof parsed.attendance === "object" ? parsed.attendance : {},
+        relieverLogs: Array.isArray(parsed.relieverLogs) ? parsed.relieverLogs : [],
+        calendars: parsed.calendars && typeof parsed.calendars === "object" ? parsed.calendars : base.calendars,
+        activeCalendarYear: parsed.activeCalendarYear || "2026"
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const fresh = createInitialState();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+          return fresh;
+        }
+        const parsed = JSON.parse(raw);
+        return mergeWithBaseState(parsed, parsed.authSession || null);
+      } catch (e) { return createInitialState(); }
+    }
+
+    let isSyncing = false;
+
+    async function pushToCloud(stateObj) {
+      const url = getCloudUrl();
+      if (!url) return;
+      try {
+        updateCloudStatusBadges("Menghantar ke Google Sheets...");
+        const cleanPayload = { ...stateObj, authSession: null };
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "SAVE_STATE", data: cleanPayload })
+        });
+        const json = await res.json();
+        updateCloudStatusBadges(json && json.status === "ok" ? "Disegerakkan ke Google Sheets" : "Ralat Segerak Cloud");
+      } catch (err) {
+        updateCloudStatusBadges("Simpanan Tempatan (Offline)");
+      }
+    }
+
+    async function pullFromCloud(showFeedback = false) {
+      const url = getCloudUrl();
+      if (!url) { if (showFeedback) showToast("URL Google Apps Script belum ditetapkan."); return false; }
+      if (isSyncing) return false;
+      isSyncing = true;
+      try {
+        updateCloudStatusBadges("Memuat turun dari Cloud...");
+        const separator = url.includes("?") ? "&" : "?";
+        const res = await fetch(url + separator + "action=GET_STATE&t=" + Date.now());
+        const json = await res.json();
+        if (json && json.status === "ok" && json.data) {
+          const currentSession = state.authSession;
+          state = mergeWithBaseState(json.data, currentSession);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          routeActiveView();
+          updateCloudStatusBadges("Disegerakkan ke Google Sheets");
+          if (showFeedback) showToast("Data terkini berjaya dimuat turun dari Google Sheets.");
+          return true;
+        } else if (json && json.status === "ok" && !json.data) {
+          await pushToCloud(state);
+          if (showFeedback) showToast("Pangkalan data Google Sheets dimulakan.");
+          return true;
+        }
+      } catch (err) {
+        updateCloudStatusBadges("Gagal Sambung Cloud");
+        if (showFeedback) showToast("Gagal menyambung ke Google Sheets. Semak URL atau sambungan internet.");
+      } finally { isSyncing = false; }
+      return false;
+    }
+
+    function saveState(nextState, notify = false, syncCloud = true) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+        if (notify) showToast("Data disimpan serta-merta.");
+      } catch (e) { showToast("Amaran: Storan tempatan penuh."); }
+      if (syncCloud && getCloudUrl()) pushToCloud(nextState);
+    }
+
+    let state = loadState();
+
+    function uid(prefix = "id") { return prefix + "_" + Math.random().toString(36).slice(2, 8) + "_" + Date.now().toString(36); }
+    function todayIsoDate() {
+      const now = new Date();
+      return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+    }
+    function nowTimeStr() { return new Date().toTimeString().slice(0, 5); }
+    function escapeHtml(str) { return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function escapeAttr(str) { return escapeHtml(str).replace(/'/g, "&#39;"); }
+
+    function showToast(msg) {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = "bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-xl border-l-4 border-teal-400 fade-in";
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3400);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      const modal = document.getElementById("confirmModal");
+      document.getElementById("confirmModalTitle").textContent = title;
+      document.getElementById("confirmModalMessage").textContent = message;
+      modal.classList.remove("hidden"); modal.classList.add("flex");
+      const close = () => { modal.classList.add("hidden"); modal.classList.remove("flex"); };
+      document.getElementById("confirmModalCancel").onclick = close;
+      document.getElementById("confirmModalOk").onclick = () => { close(); onConfirm(); };
+    }
+
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function extractCoordsFromText(input) {
+      if (!input) return null;
+      const str = String(input).trim();
+      const atMatch = str.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+      if (atMatch) return { lat: parseFloat(atMatch[1]), lng: parseFloat(atMatch[2]) };
+      const d3d4Match = str.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+      if (d3d4Match) return { lat: parseFloat(d3d4Match[1]), lng: parseFloat(d3d4Match[2]) };
+      const pairMatch = str.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+      if (pairMatch) return { lat: parseFloat(pairMatch[1]), lng: parseFloat(pairMatch[2]) };
+      return null;
+    }
+
+    function updateGateClock() {
+      const now = new Date();
+      const clockEl = document.getElementById("gateLiveClock");
+      const dateEl = document.getElementById("gateLiveDate");
+      if (clockEl) clockEl.textContent = now.toLocaleTimeString("ms-MY", { hour12: false });
+      if (dateEl) dateEl.textContent = now.toLocaleDateString("ms-MY", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    }
+    setInterval(updateGateClock, 1000);
+
+    function routeActiveView() {
+      updateCloudStatusBadges();
+      const gateView = document.getElementById("landingGateView");
+      const staffView = document.getElementById("staffPortalView");
+      const adminView = document.getElementById("adminPortalView");
+      gateView.classList.add("hidden"); staffView.classList.add("hidden"); adminView.classList.add("hidden");
+
+      if (!state.authSession) { gateView.classList.remove("hidden"); renderLandingGate(); return; }
+      if (state.authSession.role === "ADMIN") { adminView.classList.remove("hidden"); renderAdminAll(); return; }
+      if (state.authSession.role === "STAFF") {
+        const staffObj = state.staff.find((s) => s.id === state.authSession.staffId);
+        if (!staffObj) { state.authSession = null; saveState(state, false, false); gateView.classList.remove("hidden"); renderLandingGate(); return; }
+        staffView.classList.remove("hidden"); renderStaffPortal(staffObj);
+      }
+    }
+
+    function logoutSession() {
+      state.authSession = null;
+      saveState(state, false, false);
+      showToast("Anda telah log keluar ke Gerbang Masuk. Semua data kekal selamat.");
+      routeActiveView();
+    }
+
+    function switchGateTab(tabName) {
+      const panels = { staffLogin: document.getElementById("panelStaffLogin"), staffRegister: document.getElementById("panelStaffRegister"), adminLogin: document.getElementById("panelAdminLogin") };
+      const tabs = { staffLogin: document.getElementById("gateTabStaffLogin"), staffRegister: document.getElementById("gateTabStaffRegister"), adminLogin: document.getElementById("gateTabAdminLogin") };
+      Object.keys(panels).forEach((key) => {
+        const isActive = key === tabName;
+        panels[key].classList.toggle("hidden", !isActive);
+        tabs[key].className = isActive ? "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-teal-700 text-white shadow-sm transition" : "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition";
+      });
+    }
+
+    function toggleRegSubgroup() {
+      document.getElementById("regSubgroupWrap").classList.toggle("hidden", document.getElementById("regCategory").value !== "GURU");
+    }
+
+    function renderLandingGate() {
+      updateGateClock();
+      document.getElementById("gateSchoolTitle").textContent = state.school.name || "SK Serting Hilir Kompleks";
+      const guruCount = state.staff.filter((s) => s.category === "GURU").length;
+      const akpCount = state.staff.filter((s) => s.category === "AKP").length;
+      document.getElementById("gateStatStaff").textContent = state.staff.length;
+      document.getElementById("gateStatBreakdown").textContent = "Guru: " + guruCount + " • AKP: " + akpCount;
+
+      const hasSchoolGps = typeof state.school.lat === "number" && !Number.isNaN(state.school.lat) && typeof state.school.lng === "number" && !Number.isNaN(state.school.lng);
+      const gpsLabel = document.getElementById("gateStatGps");
+      const radLabel = document.getElementById("gateStatRadius");
+      if (hasSchoolGps) {
+        gpsLabel.textContent = state.school.lat.toFixed(4) + ", " + state.school.lng.toFixed(4);
+        gpsLabel.className = "text-sm font-bold text-emerald-300 mt-1.5";
+        radLabel.textContent = "Radius Sah: " + (state.school.radius || 100) + " meter";
+      } else {
+        gpsLabel.textContent = "Belum Ditetapkan Admin";
+        gpsLabel.className = "text-sm font-bold text-amber-300 mt-1.5";
+        radLabel.textContent = "Sila tetapkan di Panel Admin";
+      }
+
+      const sel = document.getElementById("loginStaffSelect");
+      sel.innerHTML = !state.staff.length
+        ? '<option value="">-- Tiada akaun berdaftar lagi (Klik "Daftar Akaun Baru") --</option>'
+        : '<option value="">-- Pilih nama anda daripada senarai --</option>' + state.staff.map((s) => '<option value="' + s.id + '">' + escapeHtml(s.name) + ' (' + escapeHtml(s.category) + ')</option>').join("");
+    }
+
+    function autofillLoginIdFromSelect() {
+      const id = document.getElementById("loginStaffSelect").value;
+      const found = state.staff.find((s) => s.id === id);
+      if (found) document.getElementById("loginStaffIdentifier").value = found.loginId || found.name;
+    }
+
+    async function handleStaffRegister(event) {
+      event.preventDefault();
+      if (getCloudUrl()) await pullFromCloud(false);
+      const name = document.getElementById("regFullName").value.trim();
+      const loginId = document.getElementById("regLoginId").value.trim();
+      const category = document.getElementById("regCategory").value;
+      const subgroup = category === "GURU" ? document.getElementById("regSubgroup").value : "AKP";
+      const password = document.getElementById("regPassword").value.trim();
+      if (!name || !loginId || !password) { showToast("Sila lengkapkan semua medan pendaftaran."); return; }
+      const dup = state.staff.find((s) => (s.loginId || "").toLowerCase() === loginId.toLowerCase());
+      if (dup) { showToast("ID Log Masuk / No. KP ini telah didaftarkan. Sila log masuk terus."); switchGateTab("staffLogin"); return; }
+
+      const newStaff = { id: uid("stf"), name, loginId, password, category, subgroup, role: "BIASA" };
+      state.staff.push(newStaff);
+      state.authSession = { role: "STAFF", staffId: newStaff.id };
+      saveState(state, false, true);
+      event.target.reset(); toggleRegSubgroup();
+      showToast("Selamat datang, " + name + "! Akaun berjaya didaftarkan.");
+      routeActiveView();
+    }
+
+    async function handleStaffLogin(event) {
+      event.preventDefault();
+      if (getCloudUrl()) await pullFromCloud(false);
+      const selectedId = document.getElementById("loginStaffSelect").value;
+      const identifier = document.getElementById("loginStaffIdentifier").value.trim().toLowerCase();
+      const password = document.getElementById("loginStaffPassword").value.trim();
+      let staffObj = selectedId ? state.staff.find((s) => s.id === selectedId) : null;
+      if (!staffObj && identifier) {
+        staffObj = state.staff.find((s) => (s.loginId || "").toLowerCase() === identifier || s.name.toLowerCase() === identifier);
+      }
+      if (!staffObj) { showToast("Akaun staf tidak ditemui. Sila daftar akaun baharu terlebih dahulu."); return; }
+      if ((staffObj.password || "") !== password) { showToast("Kata laluan / PIN tidak sepadan."); return; }
+      state.authSession = { role: "STAFF", staffId: staffObj.id };
+      saveState(state, false, false);
+      document.getElementById("loginStaffPassword").value = "";
+      showToast("Log masuk berjaya: " + staffObj.name);
+      routeActiveView();
+    }
+
+    async function handleAdminLogin(event) {
+      event.preventDefault();
+      if (getCloudUrl()) await pullFromCloud(false);
+      const pass = document.getElementById("adminPasswordInput").value.trim();
+      if (pass !== (state.adminPassword || "admin123")) { showToast("Kata laluan Pentadbir salah."); return; }
+      state.authSession = { role: "ADMIN" };
+      saveState(state, false, false);
+      document.getElementById("adminPasswordInput").value = "";
+      showToast("Log masuk ke Panel Pentadbir berjaya.");
+      routeActiveView();
+    }
+
+    function switchStaffSubTab(tabKey) {
+      document.querySelectorAll(".stab-panel").forEach((el) => el.classList.toggle("hidden", el.id !== "stab-" + tabKey));
+      document.querySelectorAll(".stab-btn").forEach((btn) => {
+        const active = btn.dataset.stab === tabKey;
+        btn.className = active ? "stab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-teal-700 text-white" : "stab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100";
+      });
+    }
+
+    function getExpectedDismissTimeForStaff(staffObj) {
+      if (staffObj.category === "AKP") return state.school.dismissAkp || "16:30";
+      const dayIdx = new Date().getDay();
+      if (dayIdx === 1 || dayIdx === 2) return state.school.dismissMonTue || "14:00";
+      if (dayIdx === 3 || dayIdx === 4) return state.school.dismissWedThu || "13:30";
+      if (dayIdx === 5) return state.school.dismissFri || "12:00";
+      return state.school.dismissMonTue || "14:00";
+    }
+
+    function renderStaffPortal(staffObj) {
+      const today = todayIsoDate();
+      document.getElementById("staffPortalSchoolName").textContent = state.school.name || "SK Serting Hilir Kompleks";
+      document.getElementById("staffPortalUserName").textContent = staffObj.name;
+      document.getElementById("staffPortalRoleBadge").textContent = staffObj.category === "GURU" ? "GURU (" + (staffObj.subgroup || "PERDANA") + ")" : "AKP";
+      document.getElementById("staffPortalDateBadge").textContent = today;
+      document.getElementById("guideMonTue").textContent = state.school.dismissMonTue || "14:00";
+      document.getElementById("guideWedThu").textContent = state.school.dismissWedThu || "13:30";
+      document.getElementById("guideFri").textContent = state.school.dismissFri || "12:00";
+      document.getElementById("guideAkp").textContent = state.school.dismissAkp || "16:30";
+      document.getElementById("indExpectedDismiss").textContent = "Jadual balik hari ini: " + getExpectedDismissTimeForStaff(staffObj);
+
+      const hasSchoolGps = typeof state.school.lat === "number" && !Number.isNaN(state.school.lat) && typeof state.school.lng === "number" && !Number.isNaN(state.school.lng);
+      document.getElementById("indSchoolCoordsLabel").textContent = hasSchoolGps ? state.school.lat.toFixed(5) + ", " + state.school.lng.toFixed(5) : "Belum ditetapkan Admin";
+      document.getElementById("indSchoolRadiusLabel").textContent = "Radius sah: " + (state.school.radius || 100) + " meter";
+
+      const rec = (state.attendance[today] && state.attendance[today][staffObj.id]) || null;
+      document.getElementById("indTodayDateSub").textContent = "Tarikh: " + today;
+      if (rec) {
+        document.getElementById("indTodayStatus").textContent = rec.status;
+        document.getElementById("indTodayTimeIn").textContent = rec.timeIn || "--:--";
+        document.getElementById("indTodayDistance").textContent = rec.gpsDistance !== undefined && rec.gpsDistance !== null ? "Jarak GPS: " + rec.gpsDistance + "m (" + (rec.gpsVerified ? "Dalam Kawasan" : "Luar Radius") + ")" : "GPS: Tidak direkod";
+        document.getElementById("indTodayTimeOut").textContent = rec.timeOut ? rec.timeOut + (rec.earlyOut ? " (Balik Awal)" : "") : "--:--";
+      } else {
+        document.getElementById("indTodayStatus").textContent = "BELUM DIREKOD";
+        document.getElementById("indTodayTimeIn").textContent = "--:--";
+        document.getElementById("indTodayDistance").textContent = "GPS: Belum disahkan";
+        document.getElementById("indTodayTimeOut").textContent = "--:--";
+      }
+
+      if (!document.getElementById("indLeaveDate").value) document.getElementById("indLeaveDate").value = today;
+      const clsSel = document.getElementById("indRelieverClassSelect");
+      clsSel.innerHTML = state.classes.length
+        ? state.classes.map((c) => '<option value="' + c.id + '">' + escapeHtml(c.name) + ' (' + c.lat + ', ' + c.lng + ')</option>').join("")
+        : '<option value="">-- Tiada kelas berkoordinat didaftarkan Admin --</option>';
+      updateIndRelieverClassInfo();
+
+      const mySlots = state.timetable.filter((t) => String(t.teacherName || "").trim().toLowerCase() === staffObj.name.trim().toLowerCase());
+      document.getElementById("indPersonalTimetableBody").innerHTML = mySlots.length
+        ? mySlots.map((slot) => '<tr><td class="px-4 py-2.5 font-semibold">' + escapeHtml(slot.day) + '</td><td class="px-4 py-2.5">' + escapeHtml(slot.time) + '</td><td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800">' + escapeHtml(slot.subject) + '</span></td><td class="px-4 py-2.5 font-bold">' + escapeHtml(slot.className) + '</td></tr>').join("")
+        : '<tr><td colspan="4" class="px-4 py-4 text-center text-slate-500 text-xs">Tiada slot jadual waktu dipadankan dengan nama profil anda setakat ini.</td></tr>';
+
+      const histRows = [];
+      Object.keys(state.attendance).sort().reverse().forEach((dateKey) => {
+        const item = state.attendance[dateKey] && state.attendance[dateKey][staffObj.id];
+        if (!item) return;
+        histRows.push('<tr><td class="px-4 py-2.5 font-semibold">' + escapeHtml(dateKey) + '</td><td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-bold ' + (item.status === "HADIR" ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800") + '">' + escapeHtml(item.status) + '</span></td><td class="px-4 py-2.5">' + escapeHtml(item.timeIn || "-") + '</td><td class="px-4 py-2.5">' + (item.gpsDistance !== undefined && item.gpsDistance !== null ? item.gpsDistance + " m" : "-") + '</td><td class="px-4 py-2.5">' + escapeHtml(item.timeOut || "-") + '</td><td class="px-4 py-2.5">' + (item.earlyOut ? '<span class="font-semibold text-amber-700">Ya:</span> ' + escapeHtml(item.earlyReason || "-") : "-") + '</td><td class="px-4 py-2.5">' + escapeHtml(item.note || "-") + '</td></tr>');
+      });
+      document.getElementById("indPersonalHistoryBody").innerHTML = histRows.length ? histRows.join("") : '<tr><td colspan="7" class="px-4 py-4 text-center text-slate-500 text-xs">Belum ada sejarah kehadiran atau cuti direkodkan.</td></tr>';
+    }
+
+    function captureIndividualGps() {
+      if (!navigator.geolocation) { showToast("Pelayar tidak menyokong Geolocation."); return; }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = parseFloat(pos.coords.latitude.toFixed(6));
+          const lng = parseFloat(pos.coords.longitude.toFixed(6));
+          document.getElementById("indGpsLat").value = lat;
+          document.getElementById("indGpsLng").value = lng;
+          previewIndividualGpsDistance(lat, lng);
+          showToast("Koordinat GPS semasa anda berjaya dikesan.");
+        },
+        () => showToast("Gagal mengesan lokasi GPS. Pastikan kebenaran lokasi diaktifkan.")
+      );
+    }
+
+    function previewIndividualGpsDistance(lat, lng) {
+      const banner = document.getElementById("indGpsCheckBanner");
+      const sLat = state.school.lat, sLng = state.school.lng, radius = state.school.radius || 100;
+      if (typeof sLat !== "number" || Number.isNaN(sLat) || typeof sLng !== "number" || Number.isNaN(sLng)) {
+        banner.className = "p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900";
+        banner.innerHTML = "Koordinat dikesan: <strong>" + lat + ", " + lng + "</strong>. Namun koordinat sekolah belum ditetapkan oleh Admin.";
+        return null;
+      }
+      const dist = Math.round(haversineMeters(lat, lng, sLat, sLng));
+      const inside = dist <= radius;
+      banner.className = inside ? "p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900" : "p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900";
+      banner.innerHTML = inside
+        ? "<strong>Dalam Kawasan Sekolah:</strong> Jarak anda ialah <strong>" + dist + " meter</strong> daripada sekolah (Had dibenarkan: " + radius + "m)."
+        : "<strong>Di Luar Radius Sekolah:</strong> Jarak anda ialah <strong>" + dist + " meter</strong> daripada sekolah (Had dibenarkan: " + radius + "m).";
+      return { dist, inside };
+    }
+
+    async function submitIndividualCheckIn() {
+      if (!state.authSession || state.authSession.role !== "STAFF") return;
+      const staffObj = state.staff.find((s) => s.id === state.authSession.staffId);
+      if (!staffObj) return;
+      const lat = parseFloat(document.getElementById("indGpsLat").value);
+      const lng = parseFloat(document.getElementById("indGpsLng").value);
+      if (Number.isNaN(lat) || Number.isNaN(lng)) { showToast("Sila klik 'Kesan Lokasi GPS Saya' atau masukkan koordinat semasa anda terlebih dahulu."); return; }
+      const check = previewIndividualGpsDistance(lat, lng);
+      const today = todayIsoDate();
+      if (!state.attendance[today]) state.attendance[today] = {};
+      const existing = state.attendance[today][staffObj.id] || {};
+      state.attendance[today][staffObj.id] = {
+        ...existing, status: "HADIR", timeIn: nowTimeStr(), gpsLat: lat, gpsLng: lng,
+        gpsDistance: check ? check.dist : null, gpsVerified: check ? check.inside : false,
+        note: document.getElementById("indInNote").value.trim() || existing.note || ""
+      };
+      saveState(state, true, true);
+      renderStaffPortal(staffObj);
+    }
+
+    function submitIndividualCheckOut(forceEarly) {
+      if (!state.authSession || state.authSession.role !== "STAFF") return;
+      const staffObj = state.staff.find((s) => s.id === state.authSession.staffId);
+      if (!staffObj) return;
+      const reason = document.getElementById("indEarlyReason").value;
+      const note = document.getElementById("indOutNote").value.trim();
+      if (forceEarly && !reason) { showToast("Sila pilih alasan / sebab balik awal sebelum merekod balik awal."); return; }
+      const today = todayIsoDate();
+      if (!state.attendance[today]) state.attendance[today] = {};
+      const existing = state.attendance[today][staffObj.id] || { status: "HADIR" };
+      const isEarly = forceEarly || Boolean(reason);
+      state.attendance[today][staffObj.id] = {
+        ...existing, status: existing.status || "HADIR", timeOut: nowTimeStr(),
+        earlyOut: isEarly, earlyReason: isEarly ? reason : "", note: note || existing.note || ""
+      };
+      saveState(state, true, true);
+      renderStaffPortal(staffObj);
+    }
+
+    function submitIndividualLeave() {
+      if (!state.authSession || state.authSession.role !== "STAFF") return;
+      const staffObj = state.staff.find((s) => s.id === state.authSession.staffId);
+      if (!staffObj) return;
+      const dateVal = document.getElementById("indLeaveDate").value || todayIsoDate();
+      const leaveType = document.getElementById("indLeaveType").value;
+      const leaveNote = document.getElementById("indLeaveNote").value.trim();
+      if (!state.attendance[dateVal]) state.attendance[dateVal] = {};
+      const existing = state.attendance[dateVal][staffObj.id] || {};
+      state.attendance[dateVal][staffObj.id] = { ...existing, status: leaveType, timeIn: existing.timeIn || "", timeOut: existing.timeOut || "", note: leaveNote || existing.note || "" };
+      saveState(state, true, true);
+      document.getElementById("indLeaveNote").value = "";
+      renderStaffPortal(staffObj);
+      showToast("Rekod " + leaveType + " bagi tarikh " + dateVal + " telah disimpan.");
+    }
+
+    function updateIndRelieverClassInfo() {
+      const clsId = document.getElementById("indRelieverClassSelect").value;
+      const banner = document.getElementById("indRelieverClassBanner");
+      const cls = state.classes.find((c) => c.id === clsId);
+      banner.textContent = cls ? "Kelas " + cls.name + ": Koordinat (" + cls.lat + ", " + cls.lng + ") • Radius sah: " + (cls.radius || 25) + " meter." : "Pilih kelas untuk melihat koordinat sasaran.";
+    }
+
+    function captureGpsForIndReliever() {
+      if (!navigator.geolocation) { showToast("Pelayar tidak menyokong Geolocation."); return; }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          document.getElementById("indRelieverLat").value = pos.coords.latitude.toFixed(6);
+          document.getElementById("indRelieverLng").value = pos.coords.longitude.toFixed(6);
+          showToast("Lokasi GPS semasa diambil.");
+        },
+        () => showToast("Gagal mengambil lokasi GPS.")
+      );
+    }
+
+    function submitIndRelieverVerification() {
+      if (!state.authSession || state.authSession.role !== "STAFF") return;
+      const staffObj = state.staff.find((s) => s.id === state.authSession.staffId);
+      const clsId = document.getElementById("indRelieverClassSelect").value;
+      const clsObj = state.classes.find((c) => c.id === clsId);
+      if (!staffObj || !clsObj) { showToast("Sila pilih kelas yang diganti terlebih dahulu."); return; }
+
+      const isExempt = staffObj.role === "GURU_BESAR" || staffObj.role === "PENOLONG_KANAN" || staffObj.subgroup === "PPKI" || staffObj.subgroup === "PRA SEKOLAH";
+      if (isExempt) {
+        state.relieverLogs.unshift({ id: uid("rl"), time: todayIsoDate() + " " + nowTimeStr(), teacherName: staffObj.name, className: clsObj.name, distance: "-", result: "DIKECUALIKAN (Pentadbir / PPKI / Pra Sekolah)" });
+        saveState(state, true, true);
+        return;
+      }
+
+      const lat = parseFloat(document.getElementById("indRelieverLat").value);
+      const lng = parseFloat(document.getElementById("indRelieverLng").value);
+      if (Number.isNaN(lat) || Number.isNaN(lng)) { showToast("Sila masukkan atau ambil koordinat GPS semasa anda."); return; }
+
+      const dist = Math.round(haversineMeters(lat, lng, clsObj.lat, clsObj.lng));
+      const allowed = clsObj.radius || 25;
+      const inside = dist <= allowed;
+      state.relieverLogs.unshift({ id: uid("rl"), time: todayIsoDate() + " " + nowTimeStr(), teacherName: staffObj.name, className: clsObj.name, distance: dist, result: inside ? "SAH (Dalam radius " + allowed + "m)" : "LUAR KAWASAN (" + dist + "m > " + allowed + "m)" });
+      saveState(state, true, true);
+      showToast(inside ? "Keberadaan di " + clsObj.name + " disahkan (" + dist + "m)." : "Amaran: Jarak " + dist + "m melebihi had " + allowed + "m.");
+    }
+
+    // --- ADMIN PORTAL ---
+    function switchAdminTab(tabKey) {
+      document.querySelectorAll(".atab-panel").forEach((el) => el.classList.toggle("hidden", el.id !== "atab-" + tabKey));
+      document.querySelectorAll(".atab-btn").forEach((btn) => {
+        const active = btn.dataset.atab === tabKey;
+        btn.className = active ? "atab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-700 text-white" : "atab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100";
+      });
+      renderAdminAll();
+    }
+
+    function renderAdminAll() {
+      document.getElementById("adminHeaderSchoolName").textContent = state.school.name || "SK Serting Hilir Kompleks";
+      if (!document.getElementById("admMonitorDate").value) document.getElementById("admMonitorDate").value = todayIsoDate();
+      renderAdminDashboard();
+      renderAdminStaffTable();
+      renderClassesTable();
+      populateTimetableDropdowns();
+      renderTimetableTable();
+      renderSchoolAndPdpSettings();
+      renderCalendarTab();
+      renderAnalyticsTab();
+    }
+
+    function renderAdminDashboard() {
+      const dateStr = document.getElementById("admMonitorDate").value || todayIsoDate();
+      const dayMap = state.attendance[dateStr] || {};
+      const guruCount = state.staff.filter((s) => s.category === "GURU").length;
+      const akpCount = state.staff.filter((s) => s.category === "AKP").length;
+      let present = 0, absent = 0, earlyOut = 0;
+
+      Object.values(dayMap).forEach((rec) => {
+        if (!rec) return;
+        if (rec.status === "HADIR") present++;
+        else if (rec.status && rec.status !== "BELUM_DIREKOD") absent++;
+        if (rec.earlyOut) earlyOut++;
+      });
+
+      document.getElementById("admStatTotalStaff").textContent = state.staff.length;
+      document.getElementById("admStatBreakdown").textContent = "Guru: " + guruCount + " | AKP: " + akpCount;
+      document.getElementById("admStatPresent").textContent = present;
+      document.getElementById("admStatDate").textContent = "Tarikh: " + dateStr;
+      document.getElementById("admStatAbsent").textContent = absent;
+      document.getElementById("admStatEarly").textContent = earlyOut;
+
+      const quickSel = document.getElementById("admQuickStaffSelect");
+      const prev = quickSel.value;
+      quickSel.innerHTML = state.staff.length ? state.staff.map((s) => '<option value="' + s.id + '">' + escapeHtml(s.name) + ' (' + escapeHtml(s.category) + ')</option>').join("") : '<option value="">-- Tiada staf berdaftar --</option>';
+      if (prev && state.staff.some((s) => s.id === prev)) quickSel.value = prev;
+
+      const tbody = document.getElementById("admAttendanceTableBody");
+      if (!state.staff.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="px-4 py-4 text-center text-slate-500 text-xs">Tiada staf berdaftar. Senarai bermula kosong secara lalai.</td></tr>';
+      } else {
+        tbody.innerHTML = state.staff.map((s) => {
+          const rec = dayMap[s.id] || { status: "BELUM_DIREKOD", timeIn: "-", timeOut: "-", earlyOut: false, earlyReason: "", note: "" };
+          const badge = rec.status === "HADIR" ? "bg-emerald-100 text-emerald-800" : (rec.status === "BELUM_DIREKOD" ? "bg-slate-100 text-slate-700" : "bg-rose-100 text-rose-800");
+          const gpsText = rec.gpsDistance !== undefined && rec.gpsDistance !== null ? rec.gpsDistance + "m (" + (rec.gpsVerified ? "Sah" : "Luar") + ")" : "-";
+          return '<tr><td class="px-4 py-2.5 font-bold">' + escapeHtml(s.name) + '</td><td class="px-4 py-2.5">' + escapeHtml(s.category) + (s.category === "GURU" ? ' (' + escapeHtml(s.subgroup) + ')' : '') + '</td><td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-bold ' + badge + '">' + escapeHtml(rec.status) + '</span></td><td class="px-4 py-2.5">' + escapeHtml(rec.timeIn || "-") + '</td><td class="px-4 py-2.5">' + escapeHtml(gpsText) + '</td><td class="px-4 py-2.5">' + (rec.earlyOut ? '<span class="text-amber-700 font-semibold">Ya:</span> ' + escapeHtml(rec.earlyReason || "-") : "-") + '</td><td class="px-4 py-2.5">' + escapeHtml(rec.timeOut || "-") + '</td><td class="px-4 py-2.5">' + escapeHtml(rec.note || "-") + '</td></tr>';
+        }).join("");
+      }
+
+      const relBody = document.getElementById("admRelieverLogBody");
+      relBody.innerHTML = state.relieverLogs.length
+        ? state.relieverLogs.map((r) => '<tr><td class="px-4 py-2.5">' + escapeHtml(r.time) + '</td><td class="px-4 py-2.5 font-bold">' + escapeHtml(r.teacherName) + '</td><td class="px-4 py-2.5">' + escapeHtml(r.className) + '</td><td class="px-4 py-2.5">' + (r.distance === "-" ? "-" : r.distance + " m") + '</td><td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-bold ' + (String(r.result).startsWith("SAH") || String(r.result).startsWith("DIKECUALIKAN") ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800") + '">' + escapeHtml(r.result) + '</span></td></tr>').join("")
+        : '<tr><td colspan="5" class="px-4 py-4 text-center text-slate-500 text-xs">Tiada log pengesahan Guru Ganti direkodkan.</td></tr>';
+    }
+
+    function adminSaveQuickAttendance() {
+      const staffId = document.getElementById("admQuickStaffSelect").value;
+      const dateStr = document.getElementById("admMonitorDate").value || todayIsoDate();
+      if (!staffId) { showToast("Sila pilih staf terlebih dahulu."); return; }
+      const status = document.getElementById("admQuickStatus").value;
+      const earlyReason = document.getElementById("admQuickEarlyReason").value;
+      const note = document.getElementById("admQuickNote").value.trim();
+      if (!state.attendance[dateStr]) state.attendance[dateStr] = {};
+      const existing = state.attendance[dateStr][staffId] || {};
+      state.attendance[dateStr][staffId] = {
+        ...existing, status,
+        timeIn: status === "HADIR" ? (existing.timeIn || nowTimeStr()) : "",
+        timeOut: earlyReason ? nowTimeStr() : (existing.timeOut || ""),
+        earlyOut: Boolean(earlyReason), earlyReason: earlyReason || "", note
+      };
+      saveState(state, true, true);
+      document.getElementById("admQuickNote").value = "";
+      renderAdminDashboard();
+    }
+
+    function toggleAdmStaffSubgroup() {
+      document.getElementById("admStaffSubgroupWrap").classList.toggle("hidden", document.getElementById("admStaffCategory").value !== "GURU");
+    }
+
+    function saveAdminStaffMember() {
+      const editId = document.getElementById("editingStaffId").value;
+      const name = document.getElementById("admStaffName").value.trim();
+      const loginId = document.getElementById("admStaffLoginId").value.trim() || name.toLowerCase().replace(/\s+/g, "");
+      const category = document.getElementById("admStaffCategory").value;
+      const subgroup = category === "GURU" ? document.getElementById("admStaffSubgroup").value : "AKP";
+      const role = document.getElementById("admStaffRole").value;
+      const password = document.getElementById("admStaffPassword").value.trim() || "1234";
+      if (!name) { showToast("Sila masukkan nama penuh staf."); return; }
+
+      if (editId) {
+        const idx = state.staff.findIndex((s) => s.id === editId);
+        if (idx !== -1) state.staff[idx] = { ...state.staff[idx], name, loginId, category, subgroup, role, password };
+      } else {
+        state.staff.push({ id: uid("stf"), name, loginId, category, subgroup, role, password });
+      }
+      saveState(state, true, true);
+      resetAdminStaffForm();
+      renderAdminAll();
+    }
+
+    function editAdminStaffMember(id) {
+      const found = state.staff.find((s) => s.id === id);
+      if (!found) return;
+      document.getElementById("editingStaffId").value = found.id;
+      document.getElementById("admStaffName").value = found.name || "";
+      document.getElementById("admStaffLoginId").value = found.loginId || "";
+      document.getElementById("admStaffCategory").value = found.category || "GURU";
+      toggleAdmStaffSubgroup();
+      document.getElementById("admStaffSubgroup").value = found.subgroup || "PERDANA";
+      document.getElementById("admStaffRole").value = found.role || "BIASA";
+      document.getElementById("admStaffPassword").value = found.password || "1234";
+      document.getElementById("staffEditModeBadge").classList.remove("hidden");
+      document.getElementById("admStaffName").focus();
+      showToast("Mengedit profil: " + found.name);
+    }
+
+    function deleteAdminStaffMember(id) {
+      const found = state.staff.find((s) => s.id === id);
+      openConfirmModal("Padam Rekod Staf", "Adakah anda pasti mahu memadam rekod " + (found ? found.name : "staf ini") + "?", () => {
+        state.staff = state.staff.filter((s) => s.id !== id);
+        saveState(state, true, true);
+        renderAdminAll();
+      });
+    }
+
+    function resetAdminStaffForm() {
+      document.getElementById("editingStaffId").value = "";
+      document.getElementById("admStaffName").value = "";
+      document.getElementById("admStaffLoginId").value = "";
+      document.getElementById("admStaffCategory").value = "GURU";
+      toggleAdmStaffSubgroup();
+      document.getElementById("admStaffSubgroup").value = "PERDANA";
+      document.getElementById("admStaffRole").value = "BIASA";
+      document.getElementById("admStaffPassword").value = "";
+      document.getElementById("staffEditModeBadge").classList.add("hidden");
+    }
+
+    function handleImportStaffFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const text = String(e.target.result || "").trim();
+          let count = 0;
+          if (file.name.endsWith(".json") || text.startsWith("[")) {
+            const arr = JSON.parse(text);
+            if (Array.isArray(arr)) {
+              arr.forEach((item) => {
+                if (!item || !item.name) return;
+                const cat = String(item.category || "GURU").toUpperCase() === "AKP" ? "AKP" : "GURU";
+                state.staff.push({
+                  id: uid("stf"), name: String(item.name).trim(),
+                  loginId: String(item.loginId || item.name).trim(),
+                  password: String(item.password || "1234").trim(),
+                  category: cat, subgroup: cat === "GURU" ? (item.subgroup || "PERDANA") : "AKP", role: item.role || "BIASA"
+                });
+                count++;
+              });
+            }
+          } else {
+            const lines = text.split(LINE_SPLIT_RE).map((l) => l.trim()).filter(Boolean);
+            lines.forEach((line, idx) => {
+              const cols = line.split(COL_SPLIT_RE).map((c) => c.trim().replace(/^"|"$/g, ""));
+              if (!cols[0]) return;
+              if (idx === 0 && /^(nama|name)/i.test(cols[0])) return;
+              const cat = String(cols[3] || "GURU").toUpperCase() === "AKP" ? "AKP" : "GURU";
+              state.staff.push({
+                id: uid("stf"), name: cols[0], loginId: cols[1] || cols[0].toLowerCase().replace(/\s+/g, ""),
+                password: cols[2] || "1234", category: cat, subgroup: cat === "GURU" ? (cols[4] || "PERDANA") : "AKP", role: cols[5] || "BIASA"
+              });
+              count++;
+            });
+          }
+          saveState(state, true, true);
+          renderAdminAll();
+          showToast(count + " rekod staf berjaya diimport.");
+        } catch (err) { showToast("Ralat memproses fail import staf."); } finally { event.target.value = ""; }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderAdminStaffTable() {
+      const tbody = document.getElementById("admStaffTableBody");
+      if (!state.staff.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-4 text-center text-slate-500 text-xs">Tiada staf didaftarkan lagi.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = state.staff.map((s) => '<tr><td class="px-4 py-2.5 font-bold">' + escapeHtml(s.name) + '</td><td class="px-4 py-2.5 text-slate-600">' + escapeHtml(s.loginId || "-") + '</td><td class="px-4 py-2.5"><code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs">' + escapeHtml(s.password || "1234") + '</code></td><td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-bold ' + (s.category === "GURU" ? "bg-blue-100 text-blue-800" : "bg-amber-100 text-amber-800") + '">' + escapeHtml(s.category) + '</span></td><td class="px-4 py-2.5">' + escapeHtml(s.subgroup || "-") + '</td><td class="px-4 py-2.5">' + escapeHtml(s.role || "BIASA") + '</td><td class="px-4 py-2.5 space-x-1"><button type="button" onclick="editAdminStaffMember(\'' + s.id + '\')" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 text-xs font-bold">Edit</button><button type="button" onclick="deleteAdminStaffMember(\'' + s.id + '\')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 text-xs font-bold">Hapus</button></td></tr>').join("");
+    }
+
+    function extractCoordsToSchoolForm() {
+      const coords = extractCoordsFromText(document.getElementById("schoolMapLinkInput").value);
+      if (!coords) { showToast("Koordinat tidak ditemui dalam pautan tersebut."); return; }
+      document.getElementById("schoolLatInput").value = coords.lat;
+      document.getElementById("schoolLngInput").value = coords.lng;
+      showToast("Koordinat sekolah diekstrak: " + coords.lat + ", " + coords.lng);
+    }
+
+    function captureGeoForSchoolForm() {
+      if (!navigator.geolocation) { showToast("Pelayar tidak menyokong Geolocation."); return; }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          document.getElementById("schoolLatInput").value = pos.coords.latitude.toFixed(6);
+          document.getElementById("schoolLngInput").value = pos.coords.longitude.toFixed(6);
+          showToast("Koordinat GPS semasa berjaya diambil untuk sekolah.");
+        },
+        () => showToast("Gagal mengambil GPS semasa.")
+      );
+    }
+
+    function saveSchoolSettings() {
+      const latVal = parseFloat(document.getElementById("schoolLatInput").value);
+      const lngVal = parseFloat(document.getElementById("schoolLngInput").value);
+      const radVal = parseFloat(document.getElementById("schoolRadiusInput").value) || 100;
+      const newPass = document.getElementById("adminPassSettingInput").value.trim();
+      if (newPass) state.adminPassword = newPass;
+      state.school = {
+        name: document.getElementById("schoolNameInput").value.trim() || "SK Serting Hilir Kompleks",
+        lat: Number.isNaN(latVal) ? null : latVal, lng: Number.isNaN(lngVal) ? null : lngVal, radius: radVal,
+        dismissMonTue: document.getElementById("dismissMonTue").value || "14:00",
+        dismissWedThu: document.getElementById("dismissWedThu").value || "13:30",
+        dismissFri: document.getElementById("dismissFri").value || "12:00",
+        dismissAkp: document.getElementById("dismissAkp").value || "16:30"
+      };
+      saveState(state, true, true);
+      renderAdminAll();
+    }
+
+    function addPdpTimeSlot() {
+      const tahap = document.getElementById("pdpTahapSelect").value;
+      const day = document.getElementById("pdpDaySelect").value;
+      const range = document.getElementById("pdpTimeRangeInput").value.trim();
+      if (!range) { showToast("Masukkan julat waktu pengajaran."); return; }
+      if (!state.pdpSlots[tahap][day]) state.pdpSlots[tahap][day] = [];
+      state.pdpSlots[tahap][day].push(range);
+      saveState(state, true, true);
+      document.getElementById("pdpTimeRangeInput").value = "";
+      renderSchoolAndPdpSettings();
+      populatePdpDatalist();
+    }
+
+    function deletePdpTimeSlot(tahap, day, idx) {
+      if (!state.
