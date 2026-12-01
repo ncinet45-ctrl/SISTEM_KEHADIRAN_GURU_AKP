@@ -2345,11 +2345,9 @@
               });
             }
           } else {
-            const lines = text.split(/
-?
-/).map((l) => l.trim()).filter(Boolean);
+            const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
             lines.forEach((line, idx) => {
-              const cols = line.split(/[,;	]/).map((c) => c.trim().replace(/^"|"$/g, ""));
+              const cols = line.split(/[,;\t]/).map((c) => c.trim().replace(/^"|"$/g, ""));
               if (!cols[0]) return;
               if (idx === 0 && /^(nama|name)/i.test(cols[0])) return;
               const cat = String(cols[3] || "GURU").toUpperCase() === "AKP" ? "AKP" : "GURU";
