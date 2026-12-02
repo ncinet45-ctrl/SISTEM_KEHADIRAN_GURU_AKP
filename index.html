@@ -1407,10 +1407,24 @@
     }
 
     let isSyncing = false;
+    let stateRevision = 0;
+    let lastCloudError = "";
+    const PENDING_SYNC_KEY = "skshk_pending_cloud_sync";
 
-    async function pushToCloud(stateObj) {
+    function hasPendingSync() { return localStorage.getItem(PENDING_SYNC_KEY) === "1"; }
+
+    function cloudErrorLabel(err) {
+      const msg = String((err && err.message) || err || "");
+      if (msg.indexOf("404") !== -1) return "Ralat 404 - semak URL Web App";
+      if (msg.indexOf("401") !== -1 || msg.indexOf("403") !== -1) return "Akses ditolak - semak deploy Apps Script";
+      return "Simpanan Tempatan (Belum Disegerak)";
+    }
+
+    async function pushToCloud(stateObj, rev = stateRevision) {
       const url = getCloudUrl();
-      if (!url) return;
+      if (!url) return false;
+      // Tandakan "belum disegerak" SEBELUM sebarang await supaya muat turun tidak menimpanya.
+      localStorage.setItem(PENDING_SYNC_KEY, "1");
       try {
         updateCloudStatusBadges("Menghantar ke Google Sheets...");
         const cleanPayload = { ...stateObj, authSession: null };
@@ -1419,15 +1433,21 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({ action: "SAVE_STATE", data: cleanPayload })
         });
+        if (!res.ok) throw new Error("HTTP " + res.status);
         const json = await res.json();
-        if (json && json.status === "ok") {
-          updateCloudStatusBadges("Disegerakkan ke Google Sheets");
-        } else {
-          updateCloudStatusBadges("Ralat Segerak Cloud");
+        if (!json || json.status !== "ok") {
+          throw new Error((json && json.message) || "Balasan tidak sah dari Google Sheets");
         }
+        // Hanya padam tanda jika tiada simpanan baharu semasa penghantaran ini berjalan.
+        if (rev === stateRevision) localStorage.removeItem(PENDING_SYNC_KEY);
+        lastCloudError = "";
+        updateCloudStatusBadges("Disegerakkan ke Google Sheets");
+        return true;
       } catch (err) {
         console.error("Cloud push error:", err);
-        updateCloudStatusBadges("Simpanan Tempatan (Offline)");
+        lastCloudError = cloudErrorLabel(err);
+        updateCloudStatusBadges(lastCloudError);
+        return false;
       }
     }
 
@@ -1440,15 +1460,29 @@
       if (isSyncing) return false;
       isSyncing = true;
       try {
+        // Jika ada perubahan tempatan yang gagal dihantar, cuba hantar dahulu.
+        // Jangan sekali-kali timpa data tempatan dengan data lama dari Sheets.
+        if (hasPendingSync()) {
+          const pushed = await pushToCloud(state);
+          if (!pushed) {
+            updateCloudStatusBadges(lastCloudError || "Simpanan Tempatan (Belum Disegerak)");
+            if (showFeedback) showToast("Data tempatan dikekalkan. Sila semak URL / deploy Apps Script.");
+            return false;
+          }
+        }
         updateCloudStatusBadges("Memuat turun dari Cloud...");
         const separator = url.includes("?") ? "&" : "?";
         const res = await fetch(`${url}${separator}action=GET_STATE&t=${Date.now()}`);
+        if (!res.ok) throw new Error("HTTP " + res.status);
         const json = await res.json();
         if (json && json.status === "ok" && json.data) {
           const currentSession = state.authSession;
-          state = mergeWithBaseState(json.data, currentSession);
+          const merged = mergeWithBaseState(json.data, currentSession);
+          if (hasPendingSync()) return false;
+          state = merged;
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           routeActiveView();
+          lastCloudError = "";
           updateCloudStatusBadges("Disegerakkan ke Google Sheets");
           if (showFeedback) showToast("Data terkini berjaya dimuat turun dari Google Sheets.");
           return true;
@@ -1459,8 +1493,9 @@
         }
       } catch (err) {
         console.error("Cloud pull error:", err);
-        updateCloudStatusBadges("Gagal Sambung Cloud");
-        if (showFeedback) showToast("Gagal menyambung ke Google Sheets. Semak URL atau sambungan internet.");
+        lastCloudError = cloudErrorLabel(err);
+        updateCloudStatusBadges(lastCloudError);
+        if (showFeedback) showToast("Gagal menyambung ke Google Sheets. Data tempatan dikekalkan.");
       } finally {
         isSyncing = false;
       }
@@ -1475,7 +1510,8 @@
         showToast("Amaran: Storan tempatan penuh.");
       }
       if (syncCloud && getCloudUrl()) {
-        pushToCloud(nextState);
+        stateRevision += 1;
+        pushToCloud(nextState, stateRevision);
       }
     }
 
